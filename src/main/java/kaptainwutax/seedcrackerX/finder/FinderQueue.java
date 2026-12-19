@@ -39,7 +39,7 @@ public class FinderQueue {
 
     public static void registerEvents() {
         LevelRenderEvents.END_EXTRACTION.register(levelExtractionContext -> FinderQueue.get().extractCuboids(levelExtractionContext.levelState(), levelExtractionContext.camera()));
-        LevelRenderEvents.END_MAIN.register(levelRenderContext -> FinderQueue.get().renderCuboids(levelRenderContext.submitNodeCollector(), levelRenderContext.poseStack(), levelRenderContext.levelState()));
+        LevelRenderEvents.COLLECT_SUBMITS.register(levelRenderContext -> FinderQueue.get().renderCuboids(levelRenderContext.submitNodeCollector(), levelRenderContext.poseStack(), levelRenderContext.levelState()));
     }
 
     public static FinderQueue get() {

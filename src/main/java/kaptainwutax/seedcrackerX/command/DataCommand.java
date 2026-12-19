@@ -49,6 +49,9 @@ public class DataCommand extends ClientCommand {
         String message2 = Language.getInstance().getOrDefault("data.collectedLiftingBits").formatted((int) s.getLiftingBits(), 40);
         sendFeedback(message, ChatFormatting.GREEN);
         sendFeedback(message2, ChatFormatting.GREEN);
+        if (s.getTimeMachine().structureSeeds.isEmpty() && !s.hasPillarData() && s.getLiftingBits() < 40) {
+            sendFeedback(Language.getInstance().getOrDefault("data.needPillarsOrLifting"), ChatFormatting.YELLOW);
+        }
         return 0;
     }
 

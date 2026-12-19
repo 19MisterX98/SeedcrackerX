@@ -46,7 +46,7 @@ public abstract class AbstractTempleFinder extends Finder {
     }
 
     public List<BlockPos> findInChunkPiece(PieceFinder pieceFinder) {
-        Biome biome = this.world.getNoiseBiome((this.chunkPos.x() << 2) + 2, 64, (this.chunkPos.z() << 2) + 2).value();
+        Biome biome = this.world.getBiome((this.chunkPos.x() << 4) + 8, 256, (this.chunkPos.z() << 4) + 8).value();
 
         if (!isValidBiome(biome)) {
             return new ArrayList<>();

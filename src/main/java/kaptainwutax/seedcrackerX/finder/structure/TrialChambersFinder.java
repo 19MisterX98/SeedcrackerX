@@ -195,7 +195,7 @@ public class TrialChambersFinder extends Finder {
 
     @Override
     public List<BlockPos> findInChunk() {
-        Biome biome = this.world.getNoiseBiome((this.chunkPos.x() << 2) + 2, 64, (this.chunkPos.z() << 2) + 2).value();
+        Biome biome = this.world.getBiome((this.chunkPos.x() << 4) + 8, 256, (this.chunkPos.z() << 4) + 8).value();
         // TODO: replace with following once deep dark is implemented
         // if (!Features.TRIAL_CHAMBERS.isValidBiome(BiomeFixer.swap(biome))) return new ArrayList<>();
         if (Minecraft.getInstance().level.registryAccess().lookup(Registries.BIOME).get().getKey(biome).equals(Biomes.DEEP_DARK)) return new ArrayList<>();

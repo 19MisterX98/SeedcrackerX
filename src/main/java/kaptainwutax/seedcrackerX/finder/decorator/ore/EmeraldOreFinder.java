@@ -43,7 +43,7 @@ public class EmeraldOreFinder extends BlockFinder {
 
     @Override
     public List<BlockPos> findInChunk() {
-        Biome biome = this.world.getNoiseBiome((this.chunkPos.x() << 2) + 2, 0, (this.chunkPos.z() << 2) + 2).value();
+        Biome biome = this.world.getBiome((this.chunkPos.x() << 4) + 8, 0, (this.chunkPos.z() << 4) + 8).value();
 
         List<BlockPos> result = super.findInChunk();
         if (result.isEmpty()) return result;

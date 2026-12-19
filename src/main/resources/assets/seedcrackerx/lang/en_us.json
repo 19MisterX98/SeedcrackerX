@@ -48,6 +48,7 @@
   "data.clearData": "Cleared data storage",
   "data.collectedBits": "You currently have collected %s bits out of %s.",
   "data.collectedLiftingBits": "You currently have collected %s bits from liftable structures out of %s.",
+  "data.needPillarsOrLifting": "Structure seed search needs End pillar data plus 32 base bits, or 40 liftable structure bits. Villages are not supported by the finder.",
   "data.restoreStructures": "Restored %s structure/s",
   "data.restoreFailed": "no structures from the previous session found",
   "cracker.successfully": "Successfully ",

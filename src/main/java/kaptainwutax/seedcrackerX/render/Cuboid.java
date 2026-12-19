@@ -2,6 +2,8 @@ package kaptainwutax.seedcrackerX.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Camera;
+import kaptainwutax.seedcrackerX.config.Config;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
@@ -43,6 +45,7 @@ public class Cuboid {
 
     public void render(PoseStack poseStack, SubmitNodeCollector submitter) {
         VoxelShape shape = Shapes.box(this.box.minX, this.box.minY, this.box.minZ, this.box.maxX, this.box.maxY, this.box.maxZ);
-        submitter.submitShapeOutline(poseStack, shape, NoDepthLayer.LINES_NO_DEPTH_LAYER, this.argb, 2, true);
+        var layer = Config.get().render == Config.RenderType.XRAY ? NoDepthLayer.LINES_NO_DEPTH_LAYER : RenderTypes.lines();
+        submitter.submitShapeOutline(poseStack, shape, layer, this.argb, 2, true);
     }
 }

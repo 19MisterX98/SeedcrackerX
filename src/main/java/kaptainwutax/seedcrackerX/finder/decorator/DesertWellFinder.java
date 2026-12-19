@@ -51,7 +51,7 @@ public class DesertWellFinder extends PieceFinder {
 
     @Override
     public List<BlockPos> findInChunk() {
-        Biome biome = this.world.getNoiseBiome((this.chunkPos.x() << 2) + 2, 0, (this.chunkPos.z() << 2) + 2).value();
+        Biome biome = this.world.getBiome((this.chunkPos.x() << 4) + 8, 0, (this.chunkPos.z() << 4) + 8).value();
 
         if (!Features.DESERT_WELL.isValidBiome(BiomeFixer.swap(biome))) {
             return new ArrayList<>();

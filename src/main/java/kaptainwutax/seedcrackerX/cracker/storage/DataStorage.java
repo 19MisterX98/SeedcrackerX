@@ -158,6 +158,10 @@ public class DataStorage {
         return this.timeMachine;
     }
 
+    public boolean hasPillarData() {
+        return this.pillarData != null;
+    }
+
     public double getBaseBits() {
         double bits = 0.0D;
 

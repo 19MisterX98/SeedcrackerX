@@ -26,16 +26,21 @@ public class ConfigScreen {
 
     private static final Config config = Config.get();
 
-    private ArrayList<MCVersion> getSupportedVersions() {
-        ArrayList<MCVersion> newerVersions = new ArrayList<>();
+    private ArrayList<String> getSupportedVersions() {
+        ArrayList<String> newerVersions = new ArrayList<>();
         for (MCVersion version : MCVersion.values()) {
             if (version.isOlderThan(MCVersion.v1_8)) continue;
-            newerVersions.add(version);
+            newerVersions.add(versionLabel(version));
         }
         return newerVersions;
     }
 
+    private String versionLabel(MCVersion version) {
+        return version == MCVersion.latest() ? "26.4.1" : version.name;
+    }
+
     private MCVersion mcVersionFromString(String version) {
+        if (version.equals("26.4.1")) return MCVersion.latest();
         MCVersion mcVersion = MCVersion.fromString(version);
         if (mcVersion == null) return MCVersion.latest();
         return mcVersion;
@@ -64,11 +69,11 @@ public class ConfigScreen {
                 .withUnderlined(true)
                 .withItalic(true)))
                 .build());
-        settings.addEntry(eb.startDropdownMenu(Component.translatable("settings.version"), DropdownMenuBuilder.TopCellElementBuilder.of(config.getVersion(), this::mcVersionFromString))
+        settings.addEntry(eb.startDropdownMenu(Component.translatable("settings.version"), DropdownMenuBuilder.TopCellElementBuilder.of(versionLabel(config.getVersion()), value -> value))
                 .setSelections(getSupportedVersions())
                 .setSuggestionMode(false)
-                .setDefaultValue(config.getVersion())
-                .setSaveConsumer(config::setVersion)
+                .setDefaultValue(versionLabel(config.getVersion()))
+                .setSaveConsumer(value -> config.setVersion(mcVersionFromString(value)))
                 .build());
 
         settings.addEntry(eb.startTextDescription(Component.literal("==============")).build());

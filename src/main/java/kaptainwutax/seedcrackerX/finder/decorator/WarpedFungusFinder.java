@@ -55,7 +55,7 @@ public class WarpedFungusFinder extends BlockFinder {
 
     @Override
     public List<BlockPos> findInChunk() {
-        Biome biome = this.world.getNoiseBiome((this.chunkPos.x() << 2) + 2, 64, (this.chunkPos.z() << 2) + 2).value();
+        Biome biome = this.world.getBiome((this.chunkPos.x() << 4) + 8, 256, (this.chunkPos.z() << 4) + 8).value();
         List<BlockPos> newResult = new ArrayList<>();
 
         if (!Features.WARPED_FUNGUS.isValidBiome(BiomeFixer.swap(biome))) return new ArrayList<>();

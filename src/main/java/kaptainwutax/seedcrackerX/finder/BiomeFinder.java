@@ -39,9 +39,19 @@ public class BiomeFinder extends Finder {
         for (int x = 0; x < 16; x += 4) {
             for (int z = 0; z < 16; z += 4) {
                 BlockPos blockPos = this.chunkPos.getWorldPosition().offset(x, 0, z);
+                if (Config.get().getVersion() == MCVersion.latest()) {
+                    var key = world.getBiome(blockPos).unwrapKey();
+                    if (key.isPresent() && !key.get().equals(net.minecraft.world.level.biome.Biomes.THE_VOID)) {
+                        BiomeData data = new BiomeData(key.get(), blockPos.getX(), blockPos.getZ());
+                        if (SeedCracker.get().getDataStorage().addBiomeData(data, DataAddedEvent.POKE_BIOMES)) {
+                            result.add(world.getHeightmapPos(Heightmap.Types.WORLD_SURFACE, blockPos).below());
+                        }
+                    }
+                    continue;
+                }
                 Biome biome;
                 if (Config.get().getVersion().isNewerOrEqualTo(MCVersion.v1_15)) {
-                    biome = this.world.getNoiseBiome(blockPos.getX() >> 2, 0, blockPos.getZ() >> 2).value();
+                    biome = this.world.getBiome(blockPos.getX(), 0, blockPos.getZ()).value();
                 } else {
                     biome = this.world.getBiome(blockPos).value();
 

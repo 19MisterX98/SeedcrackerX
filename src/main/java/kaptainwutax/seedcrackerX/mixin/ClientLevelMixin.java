@@ -22,8 +22,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(ClientLevel.class)
 public abstract class ClientLevelMixin extends Level {
 
-    protected ClientLevelMixin(WritableLevelData properties, ResourceKey<Level> registryRef, RegistryAccess registryManager, Holder<DimensionType> dimensionEntry, boolean isClient, boolean debugWorld, long biomeAccess, int maxChainedNeighborUpdates) {
-        super(properties, registryRef, registryManager, dimensionEntry, isClient, debugWorld, biomeAccess, maxChainedNeighborUpdates);
+    protected ClientLevelMixin(WritableLevelData properties, ResourceKey<Level> registryRef, RegistryAccess registryManager, Holder<DimensionType> dimensionEntry, boolean isClient, int maxChainedNeighborUpdates) {
+        super(properties, registryRef, registryManager, dimensionEntry, isClient, maxChainedNeighborUpdates);
     }
 
     @Inject(method = "disconnect", at = @At("HEAD"))
@@ -32,7 +32,7 @@ public abstract class ClientLevelMixin extends Level {
         SeedCracker.get().reset();
     }
 
-    @Inject(method = "getUncachedNoiseBiome", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "getUncachedBiome", at = @At("HEAD"), cancellable = true)
     private void getGeneratorStoredBiome(int x, int y, int z, CallbackInfoReturnable<Holder<Biome>> ci) {
         var biome = registryAccess().lookupOrThrow(Registries.BIOME).get(Biomes.THE_VOID);
         biome.ifPresent(ci::setReturnValue);

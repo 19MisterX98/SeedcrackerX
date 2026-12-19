@@ -28,7 +28,7 @@
   "accessWidener": "seedcrackerx.aw",
   "depends": {
     "fabricloader": ">=${loader_version}",
-    "minecraft": ">=26.3 <26.4",
+    "minecraft": "26.4.1",
     "fabric-api-base": "*",
     "fabric-transitive-access-wideners-v1": "*",
     "fabric-command-api-v2": "*",

@@ -114,7 +114,7 @@ public class DungeonFinder extends BlockFinder {
         });
 
         if (result.size() != 1) return new ArrayList<>();
-        Biome biome = this.world.getNoiseBiome((this.chunkPos.x() << 2) + 2, 0, (this.chunkPos.z() << 2) + 2).value();
+        Biome biome = this.world.getBiome((this.chunkPos.x() << 4) + 8, 0, (this.chunkPos.z() << 4) + 8).value();
 
         BlockPos pos = result.get(0);
         if (Config.get().getVersion().isNewerThan(MCVersion.v1_17_1)) {

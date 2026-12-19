@@ -20,6 +20,13 @@ import kaptainwutax.seedcrackerX.util.Database;
 import kaptainwutax.seedcrackerX.util.Log;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.data.registries.VanillaRegistries;
+import net.minecraft.world.level.biome.BiomeManager;
+import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
+import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterLists;
+import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
+import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
 import org.slf4j.Logger;
@@ -340,6 +347,9 @@ public class TimeMachine {
         }
 
         Log.warn("tmachine.biomeWorldSeedSearch", this.dataStorage.biomeSeedData.size());
+        if (Config.get().getVersion() == MCVersion.latest()) {
+            return searchModernBiomes();
+        }
         Log.warn("tmachine.fuzzyBiomeSearch");
         MCVersion version = Config.get().getVersion();
         for (long structureSeed : this.structureSeeds) {
@@ -416,6 +426,38 @@ public class TimeMachine {
         }
 
         return true;
+    }
+
+    private boolean searchModernBiomes() {
+        if (structureSeeds.size() > 10) return false;
+        var observations = new ArrayList<BiomeData>();
+        for (DataStorage.Entry<BiomeData> entry : dataStorage.biomeSeedData) {
+            if (entry.data.isModern()) observations.add(entry.data);
+        }
+        if (observations.size() < 7) return false;
+        var registries = VanillaRegistries.createWorldLookup();
+        var noise = registries.lookupOrThrow(Registries.NOISE);
+        var settings = registries.lookupOrThrow(Registries.NOISE_SETTINGS)
+                .getOrThrow(NoiseGeneratorSettings.OVERWORLD).value();
+        var source = MultiNoiseBiomeSource.createFromPreset(
+                registries.lookupOrThrow(Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST)
+                        .getOrThrow(MultiNoiseBiomeSourceParameterLists.OVERWORLD));
+        Log.warn("tmachine.deepBiomeSearch");
+        for (long structureSeed : structureSeeds) {
+            for (long upperBits = 0; upperBits < 1 << 16; upperBits++) {
+                if (shouldTerminate) return false;
+                long worldSeed = (upperBits << 48) | structureSeed;
+                var randomState = RandomState.createForTesting(noise, worldSeed, settings);
+                var resolver = new BiomeManager(source.createUncachedResolver(randomState),
+                        BiomeManager.obfuscateSeed(worldSeed));
+                if (observations.stream().allMatch(observation -> observation.test(resolver))) {
+                    worldSeeds.add(worldSeed);
+                    Log.printSeed("tmachine.foundWorldSeed", worldSeed);
+                }
+            }
+        }
+        dispSearchEnd();
+        return !worldSeeds.isEmpty();
     }
 
     protected boolean pokeStructureReduce() {

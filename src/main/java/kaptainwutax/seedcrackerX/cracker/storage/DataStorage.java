@@ -182,17 +182,6 @@ public class DataStorage {
         return bits;
     }
 
-    public double getDecoratorBits() {
-        double bits = 0.0D;
-
-        for (Entry<Feature.Data<?>> e : this.baseSeedData) {
-            if (e.data.feature instanceof Decorator decorator) {
-                bits += getBits(decorator, true);
-            }
-        }
-        return bits;
-    }
-
     public double getWantedBits() {
         return 32.0D;
     }

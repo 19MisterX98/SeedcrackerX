@@ -15,13 +15,14 @@ import com.seedfinding.mcseed.lcg.LCG;
 import kaptainwutax.seedcrackerX.SeedCracker;
 import kaptainwutax.seedcrackerX.config.Config;
 import kaptainwutax.seedcrackerX.cracker.BiomeData;
+import kaptainwutax.seedcrackerX.cracker.DungeonSearch;
 import kaptainwutax.seedcrackerX.cracker.decorator.Decorator;
+import kaptainwutax.seedcrackerX.cracker.decorator.DeepDungeon;
+import kaptainwutax.seedcrackerX.cracker.decorator.Dungeon;
 import kaptainwutax.seedcrackerX.util.Database;
 import kaptainwutax.seedcrackerX.util.Log;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.level.levelgen.WorldgenRandom;
-import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -261,46 +262,30 @@ public class TimeMachine {
 
     protected boolean pokeBiomes() {
         if (this.structureSeeds.isEmpty() || this.worldSeeds.size() == 1) return false;
-        if (this.structureSeeds.size() > 1000) return false;
+
+        dataStorage.baseSeedData.dump();
+        DungeonSearch dungeonSearch = new DungeonSearch(this.structureSeeds, getDungeons(), () -> this.shouldTerminate);
+        boolean searchDungeons = Config.get().getVersion().isNewerOrEqualTo(MCVersion.v1_18) && dungeonSearch.hasEnoughData();
+        if (this.structureSeeds.size() > 1000 && !searchDungeons) return false;
 
         Log.debug("====================================");
 
         worldSeeds.clear();
-        dataStorage.baseSeedData.dump();
-        if (Config.get().getVersion().isNewerOrEqualTo(MCVersion.v1_18) && dataStorage.getDecoratorBits() > 32F) {
+        if (searchDungeons) {
             Log.warn("tmachine.decoratorWorldSeedSearch");
-            WorldgenRandom rand = new WorldgenRandom(new XoroshiroRandomSource(0));
-
-
-            for (long structureSeed : this.structureSeeds) {
-                for (long upperBits = 0; upperBits < 1 << 16 && !this.shouldTerminate; upperBits++) {
-                    long worldSeed = (upperBits << 48) | structureSeed;
-
-                    boolean matches = true;
-
-                    for (DataStorage.Entry<Feature.Data<?>> e : this.dataStorage.baseSeedData.getBaseSet()) {
-                        if (e.data.feature instanceof Decorator && !((Decorator.Data<?>) e.data).testStart(worldSeed, rand)) {
-                            matches = false;
-                            break;
-                        }
+            for (long worldSeed : dungeonSearch.search()) {
+                this.worldSeeds.add(worldSeed);
+                if (this.worldSeeds.size() < 10) {
+                    Log.printSeed("tmachine.foundWorldSeed", worldSeed);
+                    if (this.worldSeeds.size() == 9) {
+                        Log.warn("tmachine.printSeedsInConsole");
                     }
-
-                    if (matches) {
-                        this.worldSeeds.add(worldSeed);
-                        if (this.worldSeeds.size() < 10) {
-                            Log.printSeed("tmachine.foundWorldSeed", worldSeed);
-                            if (this.worldSeeds.size() == 9) {
-                                Log.warn("tmachine.printSeedsInConsole");
-                            }
-                        } else {
-                            logger.info("Found world seed " + worldSeed);
-                        }
-                    }
-
-                    if (this.shouldTerminate) {
-                        return false;
-                    }
+                } else {
+                    logger.info("Found world seed " + worldSeed);
                 }
+            }
+            if (this.shouldTerminate) {
+                return false;
             }
             if (!this.worldSeeds.isEmpty()) {
                 Log.warn("tmachine.worldSeedSearchFinished");
@@ -308,7 +293,7 @@ public class TimeMachine {
             } else {
                 Log.warn("finishedSearchNoResult");
             }
-
+            if (this.structureSeeds.size() > 1000) return false;
         }
 
         if (this.dataStorage.hashedSeedData != null && this.dataStorage.hashedSeedData.getHashedSeed() != 0) {
@@ -416,6 +401,16 @@ public class TimeMachine {
         }
 
         return true;
+    }
+
+    private List<Decorator.Data<?>> getDungeons() {
+        List<Decorator.Data<?>> dungeons = new ArrayList<>();
+        for (DataStorage.Entry<Feature.Data<?>> e : this.dataStorage.baseSeedData) {
+            if (e.data.feature instanceof Dungeon || e.data.feature instanceof DeepDungeon) {
+                dungeons.add((Decorator.Data<?>) e.data);
+            }
+        }
+        return dungeons;
     }
 
     protected boolean pokeStructureReduce() {
